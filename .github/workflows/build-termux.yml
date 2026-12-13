@@ -56,11 +56,14 @@ jobs:
           file bin/litert_lm_main
           tar -czf out/litert_lm_main-$V-android-arm64.tar.gz -C bin litert_lm_main
 
-          # 2. core library (required)
+          # 2. core libraries (required)
           cp prebuilt/android_arm64/libGemmaModelConstraintProvider.so core/
+          test -f bazel-bin/external/litert/litert/c/libLiteRt.so
+          cp bazel-bin/external/litert/litert/c/libLiteRt.so core/
+          ls -lh core/
           tar -czf out/litert_lm_core-$V-android-arm64.tar.gz -C core .
 
-          # 3. GPU libraries (skips core lib and libwebgpu_dawn.so)
+          # 3. GPU libraries (skips core libs and libwebgpu_dawn.so)
           for f in prebuilt/android_arm64/*.so; do
             case "$(basename "$f")" in
               libGemmaModelConstraintProvider.so|libwebgpu_dawn.so) ;;
@@ -82,5 +85,5 @@ jobs:
         with:
           tag_name: ${{ inputs.ref }}
           name: LiteRT-LM ${{ inputs.ref }} (Termux, android arm64)
-          body: "Three archives for Termux (aarch64, bionic), built with NDK r28b. Extract all into one folder and run with LD_LIBRARY_PATH set to that folder. main = binary, core = required library, gpu = optional OpenCL GPU libraries."
+          body: "Three archives for Termux (aarch64, bionic), built with NDK r28b. Extract all into one folder and run with LD_LIBRARY_PATH set to that folder. main = binary, core = required libraries, gpu = optional OpenCL GPU libraries. Verify the library files before running."
           files: out/*
